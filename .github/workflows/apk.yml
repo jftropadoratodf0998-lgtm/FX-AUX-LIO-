@@ -33,11 +33,24 @@ jobs:
       - name: Renomear APK
         run: cp app/build/outputs/apk/debug/app-debug.apk auxilio-fx.apk
 
-      - name: Publicar APK na aba Actions
+      - name: Guardar APK na aba Actions
         uses: actions/upload-artifact@v4
         with:
           name: auxilio-fx-apk
           path: auxilio-fx.apk
+
+      # Toda atualização de código cai nesta release "latest".
+      # É dela que o site lê o APK do botão "Baixar app".
+      - name: Publicar APK na release latest
+        uses: ncipollo/release-action@v1
+        with:
+          tag: latest
+          name: Auxílio FX — APK mais recente
+          body: APK compilado automaticamente pelo GitHub Actions a cada atualização do código.
+          artifacts: auxilio-fx.apk
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: true
 
       - name: Publicar APK como Release (tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
